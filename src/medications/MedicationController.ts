@@ -3,6 +3,8 @@ import { prisma } from "../config/prisma";
 
 // POST /medications
 export const createMedication = async (req: Request, res: Response) => {
+console.log("BODY:", req.body);
+res.json({ body: req.body });
   try {
     const {
       name,
