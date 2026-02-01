@@ -1,14 +1,64 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"  
 }
 
 datasource db {
   provider = "postgresql"
+  url = env("DATABASE_URL")
+
+}
+
+model CalculationHistory {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String?  @db.Uuid @map("user_id")
+  calculationTypeId Int?     @map("calculation_type_id")
+  inputData         Json     @map("input_data")
+  result            Json
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user             User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  calculationType  CalculationType? @relation(fields: [calculationTypeId], references: [id])
+
+  @@map("calculation_history")
+}
+
+
+model CalculationType {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  description String?
+
+  histories CalculationHistory[]
+
+  @@map("calculation_types")
+}
+
+
+model Medication {
+  id                String   @id @default(uuid()) @db.Uuid
+  name              String
+  concentrationMg   Decimal? @map("concentration_mg")
+  volumeMl          Decimal? @map("volume_ml")
+  category          String?
+  description       String?
+  indications       String?
+  contraindications String?
+  isActive          Boolean  @default(true) @map("is_active")
+  updatedAt         DateTime @default(now()) @map("updated_at")
+
+  @@map("medications")
+}
+
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  calculations CalculationHistory[]
+
+  @@map("users")
 }
