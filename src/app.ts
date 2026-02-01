@@ -1,20 +1,21 @@
 import express from "express";
 import cors from "cors";
-import { prisma } from "./config/prisma";
+import usersRoutes from "./users/user.routes";
+import authRoutes from "./auth/auth.routes";
+import medicationsRoutes from "./medications/medication.routes";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/health", async (_req, res) => {
-  await prisma.$queryRaw`SELECT 1`;
-  res.json({ status: "ok" });
-});
+app.use(cors());
+app.use(express.json());
 
-app.get("/users", async (_req, res) => {
-  const users = await prisma.user.findMany();
-  res.json(users);
-});
+
+app.use("/users", usersRoutes);
+app.use("/auth", authRoutes);
+app.use("/medications", medicationsRoutes);
+
 
 export default app;
