@@ -35,7 +35,7 @@ export const getUserHistory = async (req: Request, res: Response) => {
     let { userId } = req.params;
 
     if (Array.isArray(userId)) userId = userId[0];
-
+    
     const history = await prisma.calculationHistory.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
